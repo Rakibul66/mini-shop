@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:minishop/features/products/presentation/low_stock_tag.dart';
 
 import '../../../core/formatting/usd.dart';
 import '../../../core/theme/shop_theme.dart';
@@ -22,13 +23,24 @@ class ProductCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: SizedBox(
-              width: double.infinity,
-              child: ProductImageHero(
-                productId: product.id,
-                thumbnail: product.thumbnail,
-                child: ProductImage(url: product.thumbnail),
-              ),
+            child: Stack(
+              children: [
+                SizedBox(
+                  width: double.infinity,
+                  height: double.infinity,
+                  child: ProductImageHero(
+                    productId: product.id,
+                    thumbnail: product.thumbnail,
+                    child: ProductImage(url: product.thumbnail),
+                  ),
+                ),
+                if (product.stock != null && product.stock! < 10)
+                  const Positioned(
+                    top: 4,
+                    left: 4,
+                    child: LowStockTag(),
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: ShopSpacing.small),

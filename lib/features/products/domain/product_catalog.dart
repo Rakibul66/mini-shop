@@ -6,6 +6,7 @@ class Product {
     required this.rating,
     this.discountPercentage = 0,
     this.thumbnail,
+    this.stock,
   });
 
   final int id;
@@ -14,6 +15,8 @@ class Product {
   final double rating;
   final double discountPercentage;
   final String? thumbnail;
+  final int? stock; //added stock
+
 
   int get originalPriceCents => (price * 100).round();
 

@@ -71,19 +71,47 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       if (previous?.filter != next.filter && _scroll.hasClients) {
         _scroll.jumpTo(0);
       }
-      // Short result sets on tall screens may need another page without a drag.
+
       if (next.results.hasValue) _checkAfterLayout();
+
+      //jump to top on filter change
+      if ((previous?.filter != next.filter || previous?.sort != next.sort) &&
+          _scroll.hasClients) {
+        _scroll.jumpTo(0);
+      }
     });
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mini Shop'),
-        actions: const [
-          ThemeButton(),
-          CartButton(),
-          SizedBox(width: ShopSpacing.small),
-        ],
-      ),
+
+        appBar: AppBar(
+          title: const Text('Mini Shop'),
+          actions: [
+            PopupMenuButton<CatalogSort>(
+              tooltip: 'Sort products',
+              icon: const Icon(Icons.sort),
+              initialValue: state.sort == CatalogSort.none ? null : state.sort,
+              onSelected: _catalog.selectSort,
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: CatalogSort.priceLowToHigh,
+                  child: Text('Price low → high'),
+                ),
+                PopupMenuItem(
+                  value: CatalogSort.priceHighToLow,
+                  child: Text('Price high → low'),
+                ),
+                PopupMenuItem(
+                  value: CatalogSort.ratingHighToLow,
+                  child: Text('Rating high → low'),
+                ),
+              ],
+            ),
+            const ThemeButton(),
+            const CartButton(),
+            const SizedBox(width: ShopSpacing.small),
+          ],
+        ),
+
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _refresh,

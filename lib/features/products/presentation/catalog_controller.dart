@@ -29,15 +29,28 @@ final catalogControllerProvider =
     );
 
 typedef CatalogFilter = ({String query, String? category});
+//added enum operator //Add Sort state, method, and keep it applied on loadMore()
+enum CatalogSort {
+  none,
+  priceLowToHigh,
+  priceHighToLow,
+  ratingHighToLow,
+}
 
 const CatalogFilter _allProducts = (query: '', category: null);
 
 class CatalogState {
-  const CatalogState(this.filter, this.results);
+  const CatalogState(
+      this.filter,
+      this.results, {
+        this.sort = CatalogSort.none, //sorting catalog
+      });
 
   final CatalogFilter filter;
   final AsyncValue<CatalogResults> results;
+  final CatalogSort sort;
 }
+
 
 class CatalogResults {
   CatalogResults({
@@ -89,6 +102,52 @@ class CatalogController extends StateNotifier<CatalogState> {
     unawaited(_replace(filter, _begin(filter)));
   }
 
+  //added sleect sort algorthm
+  void selectSort(CatalogSort sort) {
+    if (sort == state.sort) return;
+    final current = state.results.asData?.value;
+    if (current == null) {
+      state = CatalogState(state.filter, state.results, sort: sort);
+      return;
+    }
+    state = CatalogState(
+      state.filter,
+      AsyncData(
+        CatalogResults(
+          products: _sortProducts(current.products, sort),
+          nextOffset: current.nextOffset,
+          append: current.append,
+        ),
+      ),
+      sort: sort,
+    );
+  }
+
+  //added helper sort product
+  List<Product> _sortProducts(Iterable<Product> products, CatalogSort sort) {
+    final sorted = products.toList();
+    switch (sort) {
+      case CatalogSort.none:
+        return sorted;
+      case CatalogSort.priceLowToHigh:
+        sorted.sort((a, b) {
+          final cmp = a.unitPriceCents.compareTo(b.unitPriceCents);
+          return cmp != 0 ? cmp : a.id.compareTo(b.id);
+        });
+      case CatalogSort.priceHighToLow:
+        sorted.sort((a, b) {
+          final cmp = b.unitPriceCents.compareTo(a.unitPriceCents);
+          return cmp != 0 ? cmp : a.id.compareTo(b.id);
+        });
+      case CatalogSort.ratingHighToLow:
+        sorted.sort((a, b) {
+          final cmp = b.rating.compareTo(a.rating);
+          return cmp != 0 ? cmp : a.id.compareTo(b.id);
+        });
+    }
+    return sorted;
+  }
+  
   Future<void> refresh() async {
     if (_debounce?.isActive ?? false) return;
     final filter = state.filter;

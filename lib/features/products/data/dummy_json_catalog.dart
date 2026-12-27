@@ -50,7 +50,10 @@ class DummyJsonCatalog implements ProductCatalog {
     String query = '',
     String? category,
   }) async {
-    final path = switch ((query, category)) {
+    final path = switch ((query, category)) { //search for products by category if category is provided, otherwise search by query or fetch all products
+      ('', final String slug) =>
+        '/products/category/${Uri.encodeComponent(slug)}',
+      ('', null) => '/products',
       ('', final String slug) =>
         '/products/category/${Uri.encodeComponent(slug)}',
       ('', null) => '/products',
@@ -123,6 +126,7 @@ class DummyJsonCatalog implements ProductCatalog {
   }
 }
 
+
 Product _parseProduct(Object? json) {
   if (json
       case {
@@ -140,6 +144,7 @@ Product _parseProduct(Object? json) {
     final fields = json as Map;
     final thumbnail = fields['thumbnail'];
     final discount = fields['discountPercentage'];
+    final stock = fields['stock']; //added stock field
     return Product(
       id: id,
       title: title,
@@ -149,6 +154,7 @@ Product _parseProduct(Object? json) {
           ? discount.toDouble()
           : 0,
       thumbnail: thumbnail is String && thumbnail.isNotEmpty ? thumbnail : null,
+      stock: stock is int && stock >= 0 ? stock : null,//stock assign
     );
   }
   throw CatalogFailure.unavailable;
